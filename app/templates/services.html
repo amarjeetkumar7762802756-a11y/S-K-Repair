@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block title %}Services & Pricing — S.K Repair{% endblock %}
+
+{% block content %}
+
+<!-- ── Hero ── -->
+<section
+  style="background:linear-gradient(135deg,var(--dark),var(--dark2));color:#fff;padding:60px 20px;text-align:center">
+  <div class="hero-badge">💰 TRANSPARENT PRICING</div>
+  <h1 style="font-size:2.2rem;margin:16px 0">Services &amp; Pricing</h1>
+  <p style="color:#b0bec5">Genuine parts · 1 Year warranty · No hidden charges</p>
+</section>
+
+<!-- ── Service Cards ── -->
+<section class="services-section">
+  <div class="container">
+    <div class="section-title">
+      <h2>What We Repair</h2>
+      <div class="underline"></div>
+    </div>
+    <div class="services-grid">
+      <div class="card service-card">
+        <div class="service-icon" style="background:#e3f2fd;font-size:2rem">📱</div>
+        <h3>Screen Replacement</h3>
+        <p>Original AMOLED/LCD display with full warranty. Samsung, Vivo, Realme, Redmi.</p>
+        <div style="margin-top:12px;font-weight:700;color:var(--primary)">From ₹1,200</div>
+      </div>
+      <div class="card service-card">
+        <div class="service-icon" style="background:#fff8e1;font-size:2rem">🔋</div>
+        <h3>Battery Replacement</h3>
+        <p>OEM-grade batteries. Restore 100% battery health and eliminate drain issues.</p>
+        <div style="margin-top:12px;font-weight:700;color:var(--primary)">From ₹450</div>
+      </div>
+      <div class="card service-card">
+        <div class="service-icon" style="background:#e8f5e9;font-size:2rem">🔌</div>
+        <h3>Charging Port Repair</h3>
+        <p>Fix slow charging, no charging, and loose connector issues same day.</p>
+        <div style="margin-top:12px;font-weight:700;color:var(--primary)">From ₹350</div>
+      </div>
+      <div class="card service-card">
+        <div class="service-icon" style="background:#e1f5fe;font-size:2rem">💧</div>
+        <h3>Water Damage Repair</h3>
+        <p>Ultrasonic cleaning, board drying, corrosion removal — save your phone.</p>
+        <div style="margin-top:12px;font-weight:700;color:var(--primary)">From ₹600</div>
+      </div>
+      <div class="card service-card">
+        <div class="service-icon" style="background:#f3e5f5;font-size:2rem">💻</div>
+        <h3>Software Fixing</h3>
+        <p>Bootloop, hang on logo, virus, flashing, factory reset — all covered.</p>
+        <div style="margin-top:12px;font-weight:700;color:var(--primary)">From ₹300</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Price Estimator ── -->
+<section class="calc-section">
+  <div class="container">
+    <div class="section-title">
+      <h2>💰 Price Estimator</h2>
+      <p>Select your device and issue to get an instant estimate</p>
+      <div class="underline"></div>
+    </div>
+    <div class="card calc-card">
+      <div class="form-group">
+        <label>Phone Brand</label>
+        <select id="calcBrand" onchange="loadCalcModels()">
+          <option value="">-- Select Brand --</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Phone Model</label>
+        <select id="calcModel" disabled onchange="calcEstimate()">
+          <option value="">-- Select Model --</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Service / Issue</label>
+        <select id="calcService" onchange="calcEstimate()">
+          <option value="">-- Select Service --</option>
+        </select>
+      </div>
+      <div id="calcResult" class="hidden">
+        <div class="calc-result">
+          <p style="opacity:.8;font-size:.9rem">Estimated Repair Cost</p>
+          <div class="price" id="calcPrice"></div>
+          <p class="note">* Final price confirmed after diagnosis. No hidden charges.</p>
+        </div>
+        <div class="text-center mt-2">
+          <a href="/booking" class="btn btn-accent">📅 Book This Repair Now</a>
+        </div>
+      </div>
+      <div id="calcNotFound" class="hidden">
+        <div class="alert alert-info mt-2">ℹ️ No estimate found for this combination. <a
+            href="https://wa.me/918084406206" target="_blank">WhatsApp us</a> for a custom quote.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Full Price Table ── -->
+<section class="pricing-section">
+  <div class="container">
+    <div class="section-title">
+      <h2>📋 Complete Price List</h2>
+      <p>All prices in ₹ INR. Filter by brand to find your device.</p>
+      <div class="underline"></div>
+    </div>
+    <div class="price-filter">
+      <select id="filterBrand" onchange="filterTable()">
+        <option value="">All Brands</option>
+        <option>Apple</option>
+        <option>iQOO</option>
+        <option>Motorola</option>
+        <option>Nokia</option>
+        <option>OnePlus</option>
+        <option>Oppo</option>
+        <option>Poco</option>
+        <option>Realme</option>
+        <option>Redmi</option>
+        <option>Samsung</option>
+        <option>Vivo</option>
+      </select>
+      <select id="filterService" onchange="filterTable()">
+        <option value="">All Services</option>
+      </select>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="price-table" id="priceTable">
+        <thead>
+          <tr>
+            <th>Brand</th>
+            <th>Model</th>
+            <th>Service</th>
+            <th>Min Price</th>
+            <th>Max Price</th>
+          </tr>
+        </thead>
+        <tbody id="priceBody"></tbody>
+      </table>
+    </div>
+    <p style="text-align:center;margin-top:16px;color:var(--text-lt);font-size:.85rem">
+      Don't see your model? <a href="https://wa.me/8084406206" target="_blank" style="color:var(--primary)">WhatsApp
+        us</a> for a custom quote.
+    </p>
+  </div>
+</section>
+
+<div style="text-align:center;padding:40px 20px;background:#fff">
+  <a href="/booking" class="btn btn-accent" style="font-size:1.05rem;padding:14px 36px">📅 Book a Repair Now</a>
+</div>
+
+{% endblock %}
+
+{% block scripts %}{% endblock %}

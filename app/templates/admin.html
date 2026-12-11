@@ -1,0 +1,578 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — S.K Repair{% endblock %}
+
+{% block content %}
+
+<!-- ── Hero ── -->
+<section style="background:linear-gradient(135deg,var(--dark),var(--dark2));color:#fff;padding:40px 20px;">
+  <div class="container" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px">
+    <div>
+      <h1 style="font-size:1.8rem;margin-bottom:4px">🔐 Admin Dashboard</h1>
+      <p style="color:#b0bec5;font-size:.9rem">S.K Repair — Manage bookings, repairs &amp; payments</p>
+    </div>
+    <div id="adminLogoutBtn" class="hidden">
+      <button onclick="adminLogout()" class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,.4)">🚪
+        Logout</button>
+    </div>
+  </div>
+</section>
+
+<section style="padding:32px 20px">
+  <div class="container">
+
+    <!-- ══ LOGIN CARD ══ -->
+    <div id="loginCard" class="card" style="max-width:420px;margin:0 auto 32px;padding:32px">
+      <div style="text-align:center;margin-bottom:24px">
+        <div style="font-size:3rem">🔐</div>
+        <h2 style="margin-top:8px;font-size:1.3rem">Admin Login</h2>
+        <p style="color:var(--text-lt);font-size:.88rem">Enter your admin password to continue</p>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="adminPass" placeholder="Enter admin password"
+          style="width:100%;padding:12px 16px;border:2px solid var(--border);border-radius:10px;outline:none;font-size:1rem"
+          onkeydown="if(event.key==='Enter') adminLogin()" />
+      </div>
+      <button class="btn btn-primary btn-full" onclick="adminLogin()" style="margin-top:4px">Login →</button>
+      <div id="loginAlert" class="mt-2"></div>
+    </div>
+
+    <!-- ══ ADMIN CONTENT ══ -->
+    <div id="adminContent" class="hidden">
+
+      <!-- Tab Nav -->
+      <div
+        style="display:flex;gap:8px;margin-bottom:28px;flex-wrap:wrap;border-bottom:2px solid var(--border);padding-bottom:0">
+        <button class="admin-tab active" data-tab="tabDashboard" onclick="switchTab(this)">📊 Dashboard</button>
+        <button class="admin-tab" data-tab="tabBookings" onclick="switchTab(this)">📋 Bookings</button>
+        <button class="admin-tab" data-tab="tabStatus" onclick="switchTab(this)">🔧 Update Status</button>
+        <button class="admin-tab" data-tab="tabPickups" onclick="switchTab(this)">🛵 Pickups</button>
+      </div>
+
+      <!-- ── TAB 1: Dashboard ── -->
+      <div id="tabDashboard" class="admin-tab-content">
+        <div class="stat-grid" id="statsGrid"></div>
+
+        <!-- Revenue card -->
+        <div class="card"
+          style="margin-top:24px;padding:28px;background:linear-gradient(135deg,var(--primary),#0f3460);color:#fff">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+            <div>
+              <p style="opacity:.8;font-size:.85rem;margin-bottom:4px">Total Revenue Collected</p>
+              <div style="font-size:2.4rem;font-weight:800" id="revenueDisplay">₹0</div>
+            </div>
+            <div style="font-size:3rem">💰</div>
+          </div>
+        </div>
+
+        <!-- Recent bookings mini table -->
+        <div class="card" style="margin-top:24px;padding:24px">
+          <h3 style="margin-bottom:16px;color:var(--dark)">🕐 Recent Bookings (Last 5)</h3>
+          <div style="overflow-x:auto">
+            <table class="admin-table" id="recentTable">
+              <thead>
+                <tr>
+                  <th>Job #</th>
+                  <th>Customer</th>
+                  <th>Device</th>
+                  <th>Service</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody id="recentBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── TAB 2: All Bookings ── -->
+      <div id="tabBookings" class="admin-tab-content hidden">
+        <div class="card" style="padding:24px">
+          <div
+            style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:12px">
+            <h3 style="color:var(--dark)">📋 All Bookings</h3>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+              <select id="filterStatus" onchange="filterBookings()"
+                style="padding:8px 14px;border:2px solid var(--border);border-radius:50px;outline:none;font-size:.88rem">
+                <option value="">All Statuses</option>
+                <option>Pending</option>
+                <option>Repairing</option>
+                <option>Testing</option>
+                <option>Ready for Pickup</option>
+                <option>Completed</option>
+                <option>Cancelled</option>
+              </select>
+              <input type="text" id="tableSearch" placeholder="🔍 Search name / phone / job#" oninput="filterBookings()"
+                style="padding:8px 16px;border:2px solid var(--border);border-radius:50px;outline:none;font-size:.88rem;min-width:220px" />
+            </div>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Job #</th>
+                  <th>Customer</th>
+                  <th>Phone</th>
+                  <th>Device</th>
+                  <th>Service</th>
+                  <th>Type</th>
+                  <th>Status</th>
+                  <th>Advance</th>
+                  <th>Total</th>
+                  <th>Date</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="bookingsBody"></tbody>
+            </table>
+          </div>
+          <p id="bookingsCount" style="margin-top:12px;font-size:.85rem;color:var(--text-lt)"></p>
+        </div>
+      </div>
+
+      <!-- ── TAB 3: Update Status + Amount ── -->
+      <div id="tabStatus" class="admin-tab-content hidden">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px" class="status-grid">
+
+          <!-- Update Status -->
+          <div class="card" style="padding:28px">
+            <h3 style="margin-bottom:20px;color:var(--dark)">🔧 Update Repair Status</h3>
+            <div class="form-group">
+              <label>Job Number *</label>
+              <input type="text" id="updateJob" placeholder="e.g. SKR-20261101-0001"
+                style="width:100%;padding:11px 14px;border:2px solid var(--border);border-radius:10px;outline:none;text-transform:uppercase"
+                oninput="this.value=this.value.toUpperCase()" />
+            </div>
+            <div class="form-group">
+              <label>New Status *</label>
+              <select id="updateStatus"
+                style="width:100%;padding:11px 14px;border:2px solid var(--border);border-radius:10px;outline:none">
+                <option value="Pending">⏳ Pending</option>
+                <option value="Repairing">🔧 Repairing</option>
+                <option value="Testing">🧪 Testing</option>
+                <option value="Ready for Pickup">✅ Ready for Pickup</option>
+                <option value="Completed">🎉 Completed</option>
+                <option value="Cancelled">❌ Cancelled</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Notes</label>
+              <input type="text" id="updateNotes" placeholder="e.g. Screen replaced successfully"
+                style="width:100%;padding:11px 14px;border:2px solid var(--border);border-radius:10px;outline:none" />
+            </div>
+            <button class="btn btn-primary btn-full" onclick="doUpdateStatus()">✅ Update Status</button>
+            <div id="updateAlert" class="mt-2"></div>
+          </div>
+
+          <!-- Set Amount -->
+          <div class="card" style="padding:28px">
+            <h3 style="margin-bottom:20px;color:var(--dark)">💰 Set Total Repair Amount</h3>
+            <div class="form-group">
+              <label>Job Number *</label>
+              <input type="text" id="amtJob" placeholder="e.g. SKR-20261101-0001"
+                style="width:100%;padding:11px 14px;border:2px solid var(--border);border-radius:10px;outline:none;text-transform:uppercase"
+                oninput="this.value=this.value.toUpperCase()" />
+            </div>
+            <div class="form-group">
+              <label>Total Repair Amount (₹) *</label>
+              <input type="number" id="amtValue" placeholder="e.g. 2500" min="0"
+                style="width:100%;padding:11px 14px;border:2px solid var(--border);border-radius:10px;outline:none" />
+            </div>
+            <div class="form-group">
+              <label>Mark Payment</label>
+              <select id="paymentStatus"
+                style="width:100%;padding:11px 14px;border:2px solid var(--border);border-radius:10px;outline:none">
+                <option value="">-- Optional --</option>
+                <option value="success">✅ Payment Received</option>
+                <option value="pending">⏳ Payment Pending</option>
+              </select>
+            </div>
+            <button class="btn btn-success btn-full" onclick="doSetAmount()">💾 Save Amount</button>
+            <div id="amtAlert" class="mt-2"></div>
+          </div>
+        </div>
+
+        <!-- Quick Status Shortcuts -->
+        <div class="card" style="margin-top:24px;padding:24px">
+          <h3 style="margin-bottom:16px;color:var(--dark)">⚡ Quick Status Update</h3>
+          <p style="font-size:.88rem;color:var(--text-lt);margin-bottom:16px">Type job number above, then click a stage
+            button to update instantly</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button onclick="quickStatus('Pending')" class="btn btn-sm"
+              style="background:#fff8e1;color:#f9a825;border:1px solid #f9a825">⏳ Pending</button>
+            <button onclick="quickStatus('Repairing')" class="btn btn-sm"
+              style="background:#e3f2fd;color:var(--primary);border:1px solid var(--primary)">🔧 Repairing</button>
+            <button onclick="quickStatus('Testing')" class="btn btn-sm"
+              style="background:#f3e5f5;color:#7b1fa2;border:1px solid #7b1fa2">🧪 Testing</button>
+            <button onclick="quickStatus('Ready for Pickup')" class="btn btn-sm"
+              style="background:#e8f5e9;color:var(--success);border:1px solid var(--success)">✅ Ready for
+              Pickup</button>
+            <button onclick="quickStatus('Completed')" class="btn btn-sm"
+              style="background:#f1f8e9;color:#558b2f;border:1px solid #558b2f">🎉 Completed</button>
+            <button onclick="quickStatus('Cancelled')" class="btn btn-sm"
+              style="background:#ffebee;color:var(--danger);border:1px solid var(--danger)">❌ Cancelled</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── TAB 4: Pickups ── -->
+      <div id="tabPickups" class="admin-tab-content hidden">
+        <div class="card" style="padding:24px">
+          <div
+            style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:12px">
+            <h3 style="color:var(--dark)">🛵 Pickup &amp; Drop Requests</h3>
+            <button class="btn btn-outline btn-sm" onclick="loadPickups()">🔄 Refresh</button>
+          </div>
+          <div id="pickupsList"></div>
+        </div>
+      </div>
+
+    </div><!-- /adminContent -->
+  </div>
+</section>
+
+<!-- ══ BOOKING DETAIL MODAL ══ -->
+<div id="bookingModal" class="hidden"
+  style="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:2000;display:flex;align-items:center;justify-content:center;padding:20px">
+  <div
+    style="background:#fff;border-radius:16px;padding:32px;max-width:620px;width:100%;max-height:90vh;overflow-y:auto;position:relative">
+    <button onclick="closeModal()"
+      style="position:absolute;top:16px;right:16px;background:none;border:none;font-size:1.4rem;cursor:pointer;color:var(--text-lt)">✕</button>
+    <h2 style="margin-bottom:20px;font-size:1.2rem;color:var(--dark)" id="modalTitle">Booking Details</h2>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<style>
+  /* Admin Tab Styles */
+  .admin-tab {
+    padding: 10px 20px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-size: .9rem;
+    font-weight: 600;
+    color: var(--text-lt);
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    transition: all .2s;
+  }
+
+  .admin-tab.active {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+  }
+
+  .admin-tab:hover {
+    color: var(--dark);
+  }
+
+  .admin-tab-content {}
+
+  @media(max-width:768px) {
+    .status-grid {
+      grid-template-columns: 1fr !important;
+    }
+  }
+</style>
+
+<script>
+  /* ── State ── */
+  let SECRET = '';
+  let allBookings = [];
+
+  /* ── Admin-specific alert (works independently of app.js) ── */
+  function showAdminAlert(id, msg, type) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const icon = type === 'success' ? '✅' : type === 'info' ? 'ℹ️' : '❌';
+    el.innerHTML = `<div class="alert alert-${type}" style="margin-top:10px">${icon} ${msg}</div>`;
+    setTimeout(() => { if (el) el.innerHTML = ''; }, 5000);
+  }
+
+  const BADGE_MAP = {
+    'Pending': 'badge-pending',
+    'Repairing': 'badge-repair',
+    'Testing': 'badge-testing',
+    'Ready for Pickup': 'badge-ready',
+    'Completed': 'badge-done',
+    'Cancelled': 'badge-pending'
+  };
+
+  /* ── Tab switching ── */
+  function switchTab(btn) {
+    document.querySelectorAll('.admin-tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.admin-tab-content').forEach(c => c.classList.add('hidden'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.remove('hidden');
+    if (btn.dataset.tab === 'tabPickups') loadPickups();
+  }
+
+  /* ── Login ── */
+  async function adminLogin() {
+    const pass = document.getElementById('adminPass').value.trim();
+    if (!pass) return;
+
+    const btn = document.querySelector('#loginCard button');
+    btn.textContent = '⏳ Checking...'; btn.disabled = true;
+
+    const res = await fetch('/api/admin/dashboard', {
+      headers: { 'x-admin-secret': pass }
+    });
+
+    btn.textContent = 'Login →'; btn.disabled = false;
+
+    if (res.status === 403) {
+      showAdminAlert('loginAlert', 'Wrong password. Please try again.', 'danger');
+      return;
+    }
+
+    SECRET = pass;
+    const stats = await res.json();
+
+    document.getElementById('loginCard').classList.add('hidden');
+    document.getElementById('adminContent').classList.remove('hidden');
+    document.getElementById('adminLogoutBtn').classList.remove('hidden');
+
+    renderStats(stats);
+    loadAllBookings();
+  }
+
+  function adminLogout() {
+    SECRET = '';
+    document.getElementById('loginCard').classList.remove('hidden');
+    document.getElementById('adminContent').classList.add('hidden');
+    document.getElementById('adminLogoutBtn').classList.add('hidden');
+    document.getElementById('adminPass').value = '';
+  }
+
+  /* ── Stats ── */
+  function renderStats(s) {
+    document.getElementById('revenueDisplay').textContent = `₹${Number(s.total_revenue).toLocaleString('en-IN')}`;
+
+    document.getElementById('statsGrid').innerHTML = `
+    <div class="stat-card"><div class="num">${s.total_bookings}</div><div class="lbl">Total Bookings</div></div>
+    <div class="stat-card"><div class="num" style="color:#f9a825">${s.pending}</div><div class="lbl">Pending</div></div>
+    <div class="stat-card"><div class="num" style="color:var(--primary)">${s.repairing}</div><div class="lbl">Repairing</div></div>
+    <div class="stat-card"><div class="num" style="color:#7b1fa2">${s.testing}</div><div class="lbl">Testing</div></div>
+    <div class="stat-card"><div class="num" style="color:var(--success)">${s.ready_for_pickup}</div><div class="lbl">Ready</div></div>
+    <div class="stat-card"><div class="num" style="color:#558b2f">${s.completed}</div><div class="lbl">Completed</div></div>
+    <div class="stat-card"><div class="num" style="color:var(--danger)">${s.cancelled}</div><div class="lbl">Cancelled</div></div>
+    <div class="stat-card"><div class="num" style="color:var(--accent)">${s.pending_pickups}</div><div class="lbl">Pending Pickups</div></div>`;
+  }
+
+  /* ── Load all bookings ── */
+  async function loadAllBookings() {
+    const res = await fetch('/api/admin/bookings', { headers: { 'x-admin-secret': SECRET } });
+    allBookings = await res.json();
+    renderBookings(allBookings);
+    renderRecent(allBookings.slice(0, 5));
+  }
+
+  function renderBookings(data) {
+    const body = document.getElementById('bookingsBody');
+    document.getElementById('bookingsCount').textContent = `Showing ${data.length} booking(s)`;
+    body.innerHTML = data.length
+      ? data.map(b => `<tr>
+        <td><strong style="color:var(--primary);cursor:pointer" onclick="viewDetail('${b.job_number}')">${b.job_number}</strong></td>
+        <td>${b.name}</td>
+        <td>${b.phone}</td>
+        <td>${b.phone_brand} ${b.phone_model}</td>
+        <td>${b.service}</td>
+        <td><span style="font-size:.8rem;padding:3px 10px;border-radius:50px;background:var(--bg)">${b.booking_type}</span></td>
+        <td><span class="badge ${BADGE_MAP[b.status] || 'badge-pending'}">${b.status}</span></td>
+        <td>₹${b.advance_paid || 0}</td>
+        <td>${b.total_amount > 0 ? '₹' + b.total_amount : '—'}</td>
+        <td style="font-size:.82rem;white-space:nowrap">${new Date(b.created_at).toLocaleDateString('en-IN')}</td>
+        <td>
+          <button onclick="prefillStatus('${b.job_number}')" class="btn btn-sm btn-primary" style="padding:5px 10px;font-size:.78rem">✏️ Edit</button>
+        </td>
+      </tr>`).join('')
+      : '<tr><td colspan="11" style="text-align:center;padding:32px;color:var(--text-lt)">No bookings found</td></tr>';
+  }
+
+  function renderRecent(data) {
+    document.getElementById('recentBody').innerHTML = data.map(b => `<tr>
+    <td><strong style="color:var(--primary);cursor:pointer" onclick="viewDetail('${b.job_number}')">${b.job_number}</strong></td>
+    <td>${b.name}</td>
+    <td>${b.phone_brand} ${b.phone_model}</td>
+    <td>${b.service}</td>
+    <td><span class="badge ${BADGE_MAP[b.status] || 'badge-pending'}">${b.status}</span></td>
+    <td style="font-size:.82rem">${new Date(b.created_at).toLocaleDateString('en-IN')}</td>
+  </tr>`).join('');
+  }
+
+  function filterBookings() {
+    const q = document.getElementById('tableSearch').value.toLowerCase();
+    const status = document.getElementById('filterStatus').value;
+    const filtered = allBookings.filter(b =>
+      (!status || b.status === status) &&
+      (!q || b.job_number.toLowerCase().includes(q) ||
+        b.name.toLowerCase().includes(q) ||
+        b.phone.includes(q) ||
+        (b.phone_brand + ' ' + b.phone_model).toLowerCase().includes(q))
+    );
+    renderBookings(filtered);
+  }
+
+  /* ── Prefill status tab ── */
+  function prefillStatus(jobNum) {
+    document.querySelector('[data-tab="tabStatus"]').click();
+    document.getElementById('updateJob').value = jobNum;
+    document.getElementById('amtJob').value = jobNum;
+  }
+
+  /* ── Update Status ── */
+  async function doUpdateStatus() {
+    const job = document.getElementById('updateJob').value.trim();
+    const status = document.getElementById('updateStatus').value;
+    const notes = document.getElementById('updateNotes').value.trim();
+    if (!job) return showAdminAlert('updateAlert', 'Please enter a job number.', 'danger');
+
+    const res = await fetch(`/api/admin/update-status?job_number=${encodeURIComponent(job)}&status=${encodeURIComponent(status)}&notes=${encodeURIComponent(notes)}`, {
+      method: 'POST',
+      headers: { 'x-admin-secret': SECRET }
+    });
+    const data = await res.json();
+    showAdminAlert('updateAlert', res.ok ? `✅ ${job} → <strong>${status}</strong>` : data.detail, res.ok ? 'success' : 'danger');
+    if (res.ok) { loadAllBookings(); refreshDashboard(); }
+  }
+
+  function quickStatus(status) {
+    document.getElementById('updateStatus').value = status;
+    doUpdateStatus();
+  }
+
+  /* ── Set Amount ── */
+  async function doSetAmount() {
+    const job = document.getElementById('amtJob').value.trim();
+    const amt = document.getElementById('amtValue').value;
+    if (!job || !amt) return showAdminAlert('amtAlert', 'Job number and amount are required.', 'danger');
+
+    const res = await fetch(`/api/admin/set-amount/${encodeURIComponent(job)}?amount=${amt}`, {
+      method: 'POST',
+      headers: { 'x-admin-secret': SECRET }
+    });
+    const data = await res.json();
+    showAdminAlert('amtAlert', res.ok ? `✅ Amount ₹${Number(amt).toLocaleString('en-IN')} saved for ${job}` : data.detail, res.ok ? 'success' : 'danger');
+    if (res.ok) loadAllBookings();
+  }
+
+  /* ── Refresh dashboard stats ── */
+  async function refreshDashboard() {
+    const res = await fetch('/api/admin/dashboard', { headers: { 'x-admin-secret': SECRET } });
+    const data = await res.json();
+    renderStats(data);
+  }
+
+  /* ── View booking detail modal ── */
+  async function viewDetail(jobNum) {
+    document.getElementById('modalTitle').textContent = `📋 ${jobNum}`;
+    document.getElementById('modalBody').innerHTML = '<p style="text-align:center;padding:24px;color:var(--text-lt)">⏳ Loading...</p>';
+    document.getElementById('bookingModal').classList.remove('hidden');
+
+    const res = await fetch(`/api/admin/booking/${jobNum}`, { headers: { 'x-admin-secret': SECRET } });
+    const d = await res.json();
+    if (!res.ok) { document.getElementById('modalBody').innerHTML = `<p style="color:red">${d.detail}</p>`; return; }
+
+    document.getElementById('modalBody').innerHTML = `
+    <div class="booking-detail-card" style="margin-bottom:16px">
+      <div class="detail-row"><span class="key">Customer</span><span class="value">${d.name} · ${d.phone}</span></div>
+      <div class="detail-row"><span class="key">Email</span><span class="value">${d.email || '—'}</span></div>
+      <div class="detail-row"><span class="key">Device</span><span class="value">${d.phone_brand} ${d.phone_model}</span></div>
+      <div class="detail-row"><span class="key">Service</span><span class="value">${d.service}</span></div>
+      <div class="detail-row"><span class="key">Issue</span><span class="value">${d.issue_detail || '—'}</span></div>
+      <div class="detail-row"><span class="key">Type</span><span class="value">${d.booking_type}</span></div>
+      <div class="detail-row"><span class="key">Date/Time</span><span class="value">${d.preferred_date || '—'} ${d.preferred_time || ''}</span></div>
+      <div class="detail-row"><span class="key">Status</span><span class="value"><span class="badge ${BADGE_MAP[d.status] || 'badge-pending'}">${d.status}</span></span></div>
+      <div class="detail-row"><span class="key">Advance Paid</span><span class="value" style="color:var(--success);font-weight:700">₹${d.advance_paid}</span></div>
+      <div class="detail-row"><span class="key">Total Amount</span><span class="value" style="color:var(--primary);font-weight:700">${d.total_amount > 0 ? '₹' + d.total_amount : '—'}</span></div>
+    </div>
+
+    ${d.logs.length ? `
+    <h4 style="margin-bottom:10px;font-size:.9rem;color:var(--dark)">🕐 Repair Timeline</h4>
+    <div class="timeline" style="margin-bottom:20px">
+      ${[...d.logs].reverse().map(l => `
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-content">
+            <h4>${l.stage} <small style="font-weight:400;color:var(--text-lt)">by ${l.updated_by}</small></h4>
+            <p>${l.notes || ''} · ${new Date(l.logged_at).toLocaleString('en-IN')}</p>
+          </div>
+        </div>`).join('')}
+    </div>` : ''}
+
+    ${d.payments.length ? `
+    <h4 style="margin-bottom:10px;font-size:.9rem;color:var(--dark)">💳 Payments</h4>
+    <div style="margin-bottom:20px">
+      ${d.payments.map(p => `
+        <div style="display:flex;justify-content:space-between;padding:8px 12px;background:var(--bg);border-radius:8px;margin-bottom:6px;font-size:.88rem">
+          <span>₹${p.amount} · ${p.type} · ${p.method}</span>
+          <span class="badge ${p.status === 'success' ? 'badge-done' : 'badge-pending'}">${p.status}</span>
+        </div>`).join('')}
+    </div>` : ''}
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">
+      <button onclick="prefillStatus('${d.job_number}');closeModal()" class="btn btn-primary btn-sm">✏️ Update Status</button>
+      <a href="/tracking?job=${d.job_number}" target="_blank" class="btn btn-outline btn-sm">🔍 Track Page</a>
+      <a href="https://wa.me/${d.phone}?text=Hi+${encodeURIComponent(d.name)}%2C+your+repair+job+${d.job_number}+is+${encodeURIComponent(d.status)}" target="_blank" class="btn btn-whatsapp btn-sm">💬 WhatsApp</a>
+    </div>`;
+  }
+
+  function closeModal() {
+    document.getElementById('bookingModal').classList.add('hidden');
+  }
+
+  /* ── Pickups ── */
+  async function loadPickups() {
+    const res = await fetch('/api/admin/pickups', { headers: { 'x-admin-secret': SECRET } });
+    const data = await res.json();
+    const box = document.getElementById('pickupsList');
+
+    if (!data.length) {
+      box.innerHTML = '<div class="alert alert-info">ℹ️ No pickup/drop requests yet.</div>';
+      return;
+    }
+
+    box.innerHTML = data.map(pd => `
+    <div style="border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px">
+      <div>
+        <div style="font-weight:700;margin-bottom:4px">
+          ${pd.request_type === 'pickup' ? '🛵 Pickup' : '📦 Delivery'}
+          <strong style="color:var(--primary);margin-left:8px">${pd.job_number}</strong>
+        </div>
+        <p style="font-size:.9rem;margin-bottom:2px">👤 ${pd.customer} · 📞 <a href="tel:${pd.phone}">${pd.phone}</a></p>
+        <p style="font-size:.88rem;color:var(--text-lt)">📍 ${pd.address}</p>
+        ${pd.scheduled_at ? `<p style="font-size:.82rem;color:var(--text-lt)">🕐 ${new Date(pd.scheduled_at).toLocaleString('en-IN')}</p>` : ''}
+        <p style="font-size:.8rem;color:var(--text-lt)">Requested: ${new Date(pd.created_at).toLocaleDateString('en-IN')}</p>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
+        <span class="badge ${pd.status === 'Completed' ? 'badge-done' : pd.status === 'Assigned' ? 'badge-repair' : 'badge-pending'}">${pd.status}</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button onclick="updatePickup(${pd.id},'Assigned')"  class="btn btn-sm" style="background:#e3f2fd;color:var(--primary);padding:5px 10px;font-size:.78rem">✅ Assign</button>
+          <button onclick="updatePickup(${pd.id},'Completed')" class="btn btn-sm" style="background:#e8f5e9;color:var(--success);padding:5px 10px;font-size:.78rem">🎉 Done</button>
+          <a href="https://wa.me/${pd.phone}?text=Hi+${encodeURIComponent(pd.customer)}%2C+your+${pd.request_type}+for+job+${pd.job_number}+has+been+${pd.status === 'Assigned' ? 'assigned' : 'processed'}." target="_blank"
+            class="btn btn-sm btn-whatsapp" style="padding:5px 10px;font-size:.78rem">💬</a>
+        </div>
+      </div>
+    </div>`).join('');
+  }
+
+  async function updatePickup(id, status) {
+    const res = await fetch(`/api/admin/pickup-status?pickup_id=${id}&status=${status}`, {
+      method: 'POST',
+      headers: { 'x-admin-secret': SECRET }
+    });
+    if (res.ok) loadPickups();
+  }
+
+  /* ── Close modal on backdrop click ── */
+  document.getElementById('bookingModal').addEventListener('click', function (e) {
+    if (e.target === this) closeModal();
+  });
+</script>
+{% endblock %}

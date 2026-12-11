@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}S.K Repair{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔧</text></svg>" />
+</head>
+
+<body>
+
+  <!-- ── Navbar ── -->
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="/" class="nav-brand">
+        <div class="logo-icon">🔧</div>
+        <div class="brand-text">
+          <h1>S.K Repair</h1>
+          <span>Phone Repair Experts</span>
+        </div>
+      </a>
+      <div class="nav-links" id="navLinks">
+        <a href="/">Home</a>
+        <a href="/services">Services & Pricing</a>
+        <a href="/booking">Book Repair</a>
+        <a href="/tracking">Track Repair</a>
+        <a href="/pickup-drop">Pickup &amp; Drop</a>
+        <a href="/booking" class="btn-nav-book">📅 Book Now</a>
+      </div>
+      <button class="hamburger" id="hamburger" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  {% block content %}{% endblock %}
+
+  <!-- ── Quick Contact Float ── -->
+  <div class="quick-contact">
+    <a href="https://wa.me/8084406206?text=Hi%20S.K%20Repair%2C%20I%20need%20help%20with%20my%20phone" target="_blank"
+      class="btn-wa-float" title="WhatsApp">
+      <span style="font-size:1.5rem">💬</span>
+      <span class="tooltip">WhatsApp Us</span>
+    </a>
+    <a href="tel:+918084406206" class="btn-call-float" title="Call Now">
+      <span style="font-size:1.5rem">📞</span>
+      <span class="tooltip">Call Now</span>
+    </a>
+  </div>
+
+  <!-- ── Footer ── -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h3>🔧 S.K Repair</h3>
+          <p style="font-size:.9rem;line-height:1.8">Professional phone repair service with genuine parts and expert
+            technicians.</p>
+        </div>
+        <div>
+          <h3>Quick Links</h3>
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/services">Services & Pricing</a></li>
+            <li><a href="/booking">Book a Repair</a></li>
+            <li><a href="/tracking">Track Repair</a></li>
+            <li><a href="/pickup-drop">Pickup & Drop</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Services</h3>
+          <ul>
+            <li><a href="/services">Screen Replacement</a></li>
+            <li><a href="/services">Battery Replacement</a></li>
+            <li><a href="/services">Charging Port Repair</a></li>
+            <li><a href="/services">Water Damage Repair</a></li>
+            <li><a href="/services">Software Fixing</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Contact Us</h3>
+          <ul>
+            <li>📞 <a href="tel:+918084406206">+91 8084406206</a></li>
+            <li>💬 <a href="https://wa.me/8084406206" target="_blank">WhatsApp</a></li>
+            <li>📍 Your Shop Address Here</li>
+            <li>🕐 Mon–Sat: 9 AM – 8 PM</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2024 S.K Repair. All rights reserved. | Built with ❤️ for quality service</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/static/js/app.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+
+</html>

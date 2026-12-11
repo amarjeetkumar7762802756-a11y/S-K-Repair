@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Pickup & Drop — S.K Repair{% endblock %}
+
+{% block content %}
+<section
+  style="background:linear-gradient(135deg,var(--dark),var(--dark2));color:#fff;padding:60px 20px;text-align:center">
+  <div class="hero-badge">🛵 DOORSTEP SERVICE</div>
+  <h1 style="font-size:2.2rem;margin:16px 0">Pickup &amp; Drop Service</h1>
+  <p style="color:#b0bec5">We come to you! Schedule a pickup or drop-off at your convenience.</p>
+</section>
+
+<section class="form-section" style="padding-top:48px">
+  <div class="container">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:1000px;margin:0 auto 40px"
+      class="two-col">
+
+      <!-- How it works -->
+      <div class="card" style="padding:32px">
+        <h3 style="margin-bottom:20px;color:var(--dark)">🛵 How Pickup Works</h3>
+        <div class="steps" style="flex-direction:column;align-items:flex-start;gap:16px">
+          <div style="display:flex;gap:14px;align-items:flex-start">
+            <div class="step-num" style="min-width:40px;height:40px;font-size:1rem">1</div>
+            <div>
+              <h4 style="margin-bottom:4px">Book Online</h4>
+              <p style="color:var(--text-lt);font-size:.88rem">Fill the booking form on the Book Repair page</p>
+            </div>
+          </div>
+          <div style="display:flex;gap:14px;align-items:flex-start">
+            <div class="step-num" style="min-width:40px;height:40px;font-size:1rem">2</div>
+            <div>
+              <h4 style="margin-bottom:4px">Request Here</h4>
+              <p style="color:var(--text-lt);font-size:.88rem">Submit your job number and address for pickup</p>
+            </div>
+          </div>
+          <div style="display:flex;gap:14px;align-items:flex-start">
+            <div class="step-num" style="min-width:40px;height:40px;font-size:1rem">3</div>
+            <div>
+              <h4 style="margin-bottom:4px">We Arrive</h4>
+              <p style="color:var(--text-lt);font-size:.88rem">Our technician picks up your phone within 2-4 hours</p>
+            </div>
+          </div>
+          <div style="display:flex;gap:14px;align-items:flex-start">
+            <div class="step-num" style="min-width:40px;height:40px;font-size:1rem">4</div>
+            <div>
+              <h4 style="margin-bottom:4px">Repaired &amp; Returned</h4>
+              <p style="color:var(--text-lt);font-size:.88rem">Phone is dropped back to you after repair</p>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:24px;background:var(--bg);padding:16px;border-radius:var(--radius)">
+          <p style="font-size:.85rem;color:var(--text-lt)">📍 Service available within 10 km radius. Pickup charges may
+            apply.</p>
+        </div>
+      </div>
+
+      <!-- Request Form -->
+      <div class="card" style="padding:32px">
+        <h3 style="margin-bottom:20px;color:var(--dark)">📦 Request Pickup / Drop</h3>
+        <div id="pdAlert"></div>
+        <form id="pdForm" novalidate>
+          <div class="form-group">
+            <label>Job Number *</label>
+            <input type="text" id="pdJob" placeholder="SKR-XXXXXXXX-XXXX" style="text-transform:uppercase"
+              oninput="this.value=this.value.toUpperCase()" required />
+            <p class="form-hint">Get this from your booking confirmation</p>
+          </div>
+          <div class="form-group">
+            <label>Request Type *</label>
+            <div class="radio-group">
+              <div class="radio-card">
+                <input type="radio" name="pdType" id="pdPickup" value="pickup" checked />
+                <label for="pdPickup"><span class="icon">🛵</span>Pickup from Me</label>
+              </div>
+              <div class="radio-card">
+                <input type="radio" name="pdType" id="pdDrop" value="drop" />
+                <label for="pdDrop"><span class="icon">📦</span>Deliver to Me</label>
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Your Address *</label>
+            <textarea id="pdAddress" placeholder="Full address with landmark..." required
+              style="min-height:80px"></textarea>
+          </div>
+          <div class="form-group">
+            <label>Preferred Date &amp; Time</label>
+            <input type="datetime-local" id="pdSchedule" />
+          </div>
+          <button type="submit" class="btn btn-accent btn-full">🛵 Submit Request</button>
+        </form>
+
+        <div id="pdSuccess" class="hidden mt-2">
+          <div class="alert alert-success">
+            ✅ Your <strong id="pdTypeDisplay"></strong> request has been submitted! We'll contact you shortly on
+            WhatsApp.
+          </div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:16px;justify-content:center">
+            <a href="/tracking" class="btn btn-primary btn-sm">🔍 Track Repair</a>
+            <a href="https://wa.me/8084406206" target="_blank" class="btn btn-whatsapp btn-sm">💬 WhatsApp</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Check status -->
+    <div class="card" style="max-width:600px;margin:0 auto;padding:28px">
+      <h3 style="margin-bottom:16px;color:var(--dark)">📊 Check Pickup/Drop Status</h3>
+      <div class="track-search" style="margin-bottom:0">
+        <input type="text" id="statusJob" placeholder="Enter Job Number" style="text-transform:uppercase"
+          oninput="this.value=this.value.toUpperCase()" />
+        <button class="btn btn-primary" onclick="checkPdStatus()">Check</button>
+      </div>
+      <div id="statusResult" class="hidden mt-2"></div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}{% endblock %}

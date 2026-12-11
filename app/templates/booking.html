@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block title %}Book a Repair — S.K Repair{% endblock %}
+
+{% block content %}
+<section class="form-section" style="padding-top:48px">
+  <div class="container">
+    <div class="section-title">
+      <h2>📅 Book a Repair</h2>
+      <p>Fill in the details below — get a job number & QR payment code instantly</p>
+      <div class="underline"></div>
+    </div>
+
+    <div class="card form-card">
+      <div id="bookingAlert"></div>
+
+      <form id="bookingForm" novalidate>
+        <!-- Personal Info -->
+        <h3 style="margin-bottom:16px;color:var(--dark);font-size:1rem">👤 Your Details</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Full Name *</label>
+            <input type="text" id="name" placeholder="Your full name" required />
+          </div>
+          <div class="form-group">
+            <label>Phone Number *</label>
+            <input type="tel" id="phone" placeholder="+91 XXXXX XXXXX" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Email (optional)</label>
+            <input type="email" id="email" placeholder="you@email.com" />
+          </div>
+          <div class="form-group">
+            <label>Address (optional)</label>
+            <input type="text" id="address" placeholder="Your address" />
+          </div>
+        </div>
+
+        <!-- Device Info -->
+        <h3 style="margin:20px 0 16px;color:var(--dark);font-size:1rem">📱 Device Details</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Phone Brand *</label>
+            <select id="brand" onchange="loadModels()" required>
+              <option value="">-- Select Brand --</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Phone Model *</label>
+            <select id="model" disabled required>
+              <option value="">-- Select Model --</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Service Required *</label>
+          <select id="service" onchange="updateEstimate()" required>
+            <option value="">-- Select Service --</option>
+          </select>
+        </div>
+        <div id="estimateBox" class="alert alert-info hidden">
+          💰 Estimated price: <strong id="estimateText"></strong>
+        </div>
+        <div class="form-group">
+          <label>Describe the Issue</label>
+          <textarea id="issue" placeholder="e.g. Screen cracked, phone fell in water..."></textarea>
+        </div>
+
+        <!-- Booking Type -->
+        <h3 style="margin:20px 0 16px;color:var(--dark);font-size:1rem">🚗 How will you give us the phone?</h3>
+        <div class="radio-group">
+          <div class="radio-card">
+            <input type="radio" name="bookingType" id="walkin" value="walkin" checked onchange="toggleAddress()" />
+            <label for="walkin"><span class="icon">🏪</span>Walk In</label>
+          </div>
+          <div class="radio-card">
+            <input type="radio" name="bookingType" id="pickup" value="pickup" onchange="toggleAddress()" />
+            <label for="pickup"><span class="icon">🛵</span>Pickup from Me</label>
+          </div>
+          <div class="radio-card">
+            <input type="radio" name="bookingType" id="drop" value="drop" onchange="toggleAddress()" />
+            <label for="drop"><span class="icon">📦</span>I'll Drop It</label>
+          </div>
+        </div>
+        <div id="addressBox" class="form-group hidden mt-2">
+          <label>Your Address for Pickup *</label>
+          <input type="text" id="pickupAddr" placeholder="Full address for pickup" />
+        </div>
+
+        <!-- Preferred Date/Time -->
+        <h3 style="margin:20px 0 16px;color:var(--dark);font-size:1rem">📆 Preferred Slot</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Preferred Date</label>
+            <input type="date" id="prefDate" />
+          </div>
+          <div class="form-group">
+            <label>Preferred Time</label>
+            <select id="prefTime">
+              <option value="">-- Select Time --</option>
+              <option>9:00 AM – 10:00 AM</option>
+              <option>10:00 AM – 11:00 AM</option>
+              <option>11:00 AM – 12:00 PM</option>
+              <option>12:00 PM – 1:00 PM</option>
+              <option>2:00 PM – 3:00 PM</option>
+              <option>3:00 PM – 4:00 PM</option>
+              <option>4:00 PM – 5:00 PM</option>
+              <option>5:00 PM – 6:00 PM</option>
+              <option>6:00 PM – 7:00 PM</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Advance Payment -->
+        <h3 style="margin:20px 0 16px;color:var(--dark);font-size:1rem">💳 Advance Payment (Optional)</h3>
+        <div class="form-group">
+          <label>Advance Amount (₹)</label>
+          <input type="number" id="advance" placeholder="e.g. 200" min="0" />
+          <p class="form-hint">Pay a small advance to confirm your booking. A QR code will be generated.</p>
+        </div>
+
+        <button type="submit" class="btn btn-accent btn-full mt-2" style="font-size:1.05rem;padding:14px">
+          ✅ Confirm Booking
+        </button>
+      </form>
+    </div>
+
+    <!-- Booking Confirmation -->
+    <div id="confirmCard" class="card form-card hidden mt-3">
+      <div class="text-center">
+        <div style="font-size:3rem">🎉</div>
+        <h2 style="color:var(--success);margin:12px 0">Booking Confirmed!</h2>
+        <p style="color:var(--text-lt)">Save your job number to track your repair</p>
+        <div class="job-number-display" id="confirmJobNum"></div>
+        <div id="qrSection" class="qr-box hidden">
+          <p style="font-size:.9rem;color:var(--text-lt);margin-bottom:12px">Scan to pay advance via UPI</p>
+          <img id="qrImage" src="" alt="UPI QR Code" style="width:200px;height:200px" />
+          <h3 style="margin:12px 0 6px">Scan &amp; Pay Advance</h3>
+          <p>UPI ID: <strong id="qrUpiId">shankarmukhiya00121@okhdfcbank</strong></p>
+          <p style="font-size:.85rem;margin-top:4px">Pay to: <strong>SHANKAR MUKHIYA</strong></p>
+          <p style="font-size:.8rem;color:var(--text-lt);margin-top:8px">GPay · PhonePe · Paytm · Any UPI App</p>
+        </div>
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:24px">
+          <a id="trackBtn" href="/tracking" class="btn btn-primary">🔍 Track My Repair</a>
+          <button onclick="newBooking()" class="btn btn-outline">➕ New Booking</button>
+          <a href="https://wa.me/8084406206" target="_blank" class="btn btn-whatsapp">💬 WhatsApp Us</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}{% endblock %}
