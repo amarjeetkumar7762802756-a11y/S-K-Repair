@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Track Repair — S.K Repair{% endblock %}
+
+{% block content %}
+<section class="track-section">
+  <div class="container">
+    <div class="section-title">
+      <h2>🔍 Track Your Repair</h2>
+      <p>Enter your job number to see real-time repair progress</p>
+      <div class="underline"></div>
+    </div>
+
+    <div class="track-box">
+      <div class="track-search">
+        <input type="text" id="jobInput" placeholder="e.g. SKR-20261101-0001" style="text-transform:uppercase"
+          oninput="this.value=this.value.toUpperCase()" onkeydown="if(event.key==='Enter') trackRepair()" />
+        <button class="btn btn-primary" onclick="trackRepair()">🔍 Track</button>
+      </div>
+
+      <div id="trackAlert"></div>
+      <div id="trackResult" class="hidden">
+
+        <!-- Progress Bar -->
+        <div class="card" style="margin-bottom:24px;padding:32px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+            <div>
+              <p style="font-size:.85rem;color:var(--text-lt)">Job Number</p>
+              <p style="font-weight:800;font-size:1.2rem;color:var(--primary)" id="resJobNum"></p>
+            </div>
+            <span id="resBadge" class="badge"></span>
+          </div>
+
+          <div class="progress-track">
+            <div class="progress-steps" id="progressSteps">
+              <div class="progress-fill" id="progressFill" style="width:0%"></div>
+              <!-- Steps injected by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Booking Details -->
+        <div class="card" style="margin-bottom:24px">
+          <h3 style="margin-bottom:16px;font-size:1rem;color:var(--dark)">📋 Booking Details</h3>
+          <div class="booking-detail-card">
+            <div class="detail-row"><span class="key">Customer</span><span class="value" id="resCustomer"></span></div>
+            <div class="detail-row"><span class="key">Device</span><span class="value" id="resDevice"></span></div>
+            <div class="detail-row"><span class="key">Service</span><span class="value" id="resService"></span></div>
+            <div class="detail-row"><span class="key">Booking Type</span><span class="value" id="resType"></span></div>
+            <div class="detail-row"><span class="key">Booked On</span><span class="value" id="resDate"></span></div>
+            <div class="detail-row"><span class="key">Advance Paid</span><span class="value" id="resAdvance"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Timeline -->
+        <div class="card">
+          <h3 style="margin-bottom:16px;font-size:1rem;color:var(--dark)">🕐 Repair Timeline</h3>
+          <div class="timeline" id="timeline"></div>
+        </div>
+
+        <!-- Quick actions -->
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:20px;justify-content:center">
+          <a href="/booking" class="btn btn-primary btn-sm">📅 New Booking</a>
+          <a href="https://wa.me/8084406206" target="_blank" class="btn btn-whatsapp btn-sm">💬 WhatsApp for Update</a>
+          <a href="tel:+918084406206" class="btn btn-call btn-sm">📞 Call Us</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}{% endblock %}
