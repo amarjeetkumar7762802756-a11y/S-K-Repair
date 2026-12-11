@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 .env
 venv/
 .venv/
@@ -5,3 +6,31 @@ __pycache__/
 *.py[cod]
 *.db
 .vscode/
+=======
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Virtual environment
+venv/
+.venv/
+
+# Local database
+*.db
+*.sqlite3
+
+# Generated QR images
+app/static/qrcodes/*.png
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+>>>>>>> 39e303007896b23067e7ffd9b25e36636e519381
